@@ -8,6 +8,8 @@ import http.Response
 import pf.Server
 import pf.Stdout
 
+import Router
+
 # `init!` produces this immutable context once. Every request receives it.
 Context : {}
 
@@ -31,7 +33,7 @@ respond! : Server.Request, Context => Try(Server.Outcome, [ServerErr(Str)])
 respond! = |request, _context| {
 	match request.target() {
 		Resource({ raw_path: path, .. }) => {
-			result = route(path)
+			result = Router.route(path)
 			Ok(text_response(result.status, result.body))
 		}
 
@@ -43,15 +45,6 @@ respond! = |request, _context| {
 shutdown! : Server.ShutdownReason, Context => Try({}, [Exit(I64)])
 shutdown! = |_reason, _context| Ok({})
 
-# Extreme MVP: a server who returns 200 OK for /health and 404 for everything else.
-route : Str -> { status : U16, body : Str }
-route = |path| {
-	match path {
-		"/health" => { status: 200, body: "ok" }
-		_ => { status: 404, body: "Not found" }
-	}
-}
-
 text_response : U16, Str -> Server.Outcome
 text_response = |status, body|
 	Server.respond(
@@ -59,9 +52,3 @@ text_response = |status, body|
 			.with_headers([{ name: "Content-Type", value: "text/plain; charset=utf-8" }])
 			.with_body(Str.to_utf8(body)),
 	)
-
-expect route("/health").status == 200
-expect route("/health").body == "ok"
-
-expect route("/wrong").status == 404
-expect route("/wrong").body == "Not found"
