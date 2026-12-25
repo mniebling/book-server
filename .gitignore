@@ -1,1 +1,4 @@
+# Created by `roc test --watch`.
+.zig-cache/
+
 .DS_Store
