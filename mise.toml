@@ -1,0 +1,15 @@
+[tools]
+roc = "0.1.0"
+
+[tasks.serve]
+description = "Run the server"
+run = "roc src/main.roc"
+
+[tasks.test]
+description = "Run Roc tests in watch mode"
+run = "roc test --watch src/main.roc"
+
+[tasks."test:bruno"]
+description = "Run Bruno integration tests"
+dir = "{{config_root}}/bruno"
+run = "bru run --env Local"
