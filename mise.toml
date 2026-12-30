@@ -1,5 +1,29 @@
+# MARK: Config
+
 [tools]
 roc = "0.1.0"
+
+[settings]
+experimental = true # needed for daemons
+
+[daemons.api]
+run = "exec roc src/main.roc"
+ready_port = 8000
+
+# MARK: Tasks
+
+[tasks.check]
+description = "Run the type check, Roc tests, and Bruno integration tests"
+daemons = [{ name = "api", stop = "after" }]
+quiet = true # no "[check] $ echo" headers
+run = [
+  "echo",
+  { task = "typecheck" },
+  "echo",
+  { task = "test:single" },
+  "echo",
+  { task = "test:bruno" },
+]
 
 [tasks.serve]
 description = "Run the server"
@@ -9,7 +33,15 @@ run = "roc src/main.roc"
 description = "Run Roc tests in watch mode"
 run = "roc test --watch src/main.roc"
 
+[tasks."test:single"]
+description = "Run Roc tests once"
+run = "roc test src/main.roc"
+
 [tasks."test:bruno"]
 description = "Run Bruno integration tests"
 dir = "{{config_root}}/bruno"
 run = "bru run --env Local"
+
+[tasks.typecheck]
+description = "Run the Roc type check"
+run = "roc check src/main.roc"
