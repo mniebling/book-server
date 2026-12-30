@@ -8,7 +8,9 @@ import http.Response
 import pf.Server
 import pf.Stdout
 
-import Router
+import Opds
+import Routing/ContentType
+import Routing/Router
 
 # `init!` produces this immutable context once. Every request receives it.
 Context : {}
@@ -33,22 +35,50 @@ respond! : Server.Request, Context => Try(Server.Outcome, [ServerErr(Str)])
 respond! = |request, _context| {
 	match request.target() {
 		Resource({ raw_path: path, .. }) => {
-			result = Router.route(path)
-			Ok(text_response(result.status, result.body))
+			result = Router.parse(path)
+
+			match result {
+				Health => Ok(response(200, "ok", ContentType.PlainText))
+
+				OpdsRoot => {
+					books = load_books!() # currently, a hard-coded list
+					Ok(
+						response(
+							200,
+							Opds.render_feed(books),
+							ContentType.OpdsCatalog,
+						),
+					)
+				}
+
+				NotFound => Ok(response(404, "Not found", ContentType.PlainText))
+			}
 		}
 
 		# Authority (CONNECT) and Asterisk (OPTIONS *) targets.
-		_ => Ok(text_response(400, "Not supported"))
+		_ => Ok(response(400, "Not supported", ContentType.PlainText))
 	}
 }
 
 shutdown! : Server.ShutdownReason, Context => Try({}, [Exit(I64)])
 shutdown! = |_reason, _context| Ok({})
 
-text_response : U16, Str -> Server.Outcome
-text_response = |status, body|
+response : U16, Str, ContentType -> Server.Outcome
+response = |status, body, content_type|
 	Server.respond(
 		Response.from_status(status)
-			.with_headers([{ name: "Content-Type", value: "text/plain; charset=utf-8" }])
+			.with_headers([
+				{
+					name: "Content-Type",
+					value: "${ContentType.to_header(content_type)}; charset=utf-8",
+				},
+			])
 			.with_body(Str.to_utf8(body)),
 	)
+
+# TODO: Move this into a module.
+load_books! : () => List(Opds.Book)
+load_books! = || [
+	{ id: "1", title: "Sherlock Holmes" },
+	{ id: "2", title: "Dracula" },
+]
