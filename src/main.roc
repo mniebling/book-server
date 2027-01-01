@@ -70,7 +70,7 @@ response = |status, body, content_type|
 			.with_headers([
 				{
 					name: "Content-Type",
-					value: "${ContentType.to_header(content_type)}; charset=utf-8",
+					value: "${ContentType.to_header(content_type)}",
 				},
 			])
 			.with_body(Str.to_utf8(body)),
