@@ -15,7 +15,7 @@ runtime:
       value: "200"
     - expression: res.headers['content-type']
       operator: eq
-      value: application/atom+xml;profile=opds-catalog;kind=navigation
+      value: application/atom+xml;profile=opds-catalog;kind=acquisition
 
 settings:
   encodeUrl: true

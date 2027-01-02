@@ -16,13 +16,14 @@ Opds :: [].{
 			\\  <id>urn:book-server:root</id>
 			\\  <title>Book Server</title>
 			\\  <updated>2026-12-25T00:00:00Z</updated>
-			\\  <link rel="self" href="/opds" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+			\\  <link rel="self" href="/opds" type="application/atom+xml;profile=opds-catalog;kind=acquisition"/>
 
 		feed = books.map(
 			|book| {
 				\\  <entry>
-				\\    <id>urn:book-server:book:${escape_xml_text(book.id)}</id>
-				\\    <title>${escape_xml_text(book.title)}</title>
+				\\    <id>urn:book-server:book:${escape_xml(book.id)}</id>
+				\\    <title>${escape_xml(book.title)}</title>
+				\\    <link rel="http://opds-spec.org/acquisition" href="/books/${escape_xml(book.id)}" type="application/epub+zip"/>
 				\\    <updated>2026-12-25T00:00:00Z</updated>
 				\\  </entry>
 			},
@@ -36,15 +37,15 @@ Opds :: [].{
 	}
 }
 
-## Escapes special XML characters so the string is safe inside an XML element.
-escape_xml_text : Str -> Str
-escape_xml_text = |input|
-	# Right now we only escape elements.
-	# If we later need to escape attribute values, we'll also need to escape `"`.
+## Escapes special XML characters so the string is safe inside an XML element or attribute.
+escape_xml : Str -> Str
+escape_xml = |input|
+	# `"` only needs to be escaped inside attributes, but it's harmless to escape that in elements too.
 	input
 		.replace_each("&", "&amp;")
 		.replace_each("<", "&lt;")
 		.replace_each(">", "&gt;")
+		.replace_each("\"", "&quot;")
 
 # MARK: Tests
 # -----------------------------------------------
@@ -56,7 +57,7 @@ expect Opds.render_feed([]) ==
 	\\  <id>urn:book-server:root</id>
 	\\  <title>Book Server</title>
 	\\  <updated>2026-12-25T00:00:00Z</updated>
-	\\  <link rel="self" href="/opds" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+	\\  <link rel="self" href="/opds" type="application/atom+xml;profile=opds-catalog;kind=acquisition"/>
 	\\</feed>
 
 # One book
@@ -68,10 +69,11 @@ expect Opds.render_feed([
 	\\  <id>urn:book-server:root</id>
 	\\  <title>Book Server</title>
 	\\  <updated>2026-12-25T00:00:00Z</updated>
-	\\  <link rel="self" href="/opds" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+	\\  <link rel="self" href="/opds" type="application/atom+xml;profile=opds-catalog;kind=acquisition"/>
 	\\  <entry>
 	\\    <id>urn:book-server:book:1</id>
 	\\    <title>Sherlock Holmes</title>
+	\\    <link rel="http://opds-spec.org/acquisition" href="/books/1" type="application/epub+zip"/>
 	\\    <updated>2026-12-25T00:00:00Z</updated>
 	\\  </entry>
 	\\</feed>
@@ -86,15 +88,17 @@ expect Opds.render_feed([
 	\\  <id>urn:book-server:root</id>
 	\\  <title>Book Server</title>
 	\\  <updated>2026-12-25T00:00:00Z</updated>
-	\\  <link rel="self" href="/opds" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+	\\  <link rel="self" href="/opds" type="application/atom+xml;profile=opds-catalog;kind=acquisition"/>
 	\\  <entry>
 	\\    <id>urn:book-server:book:1</id>
 	\\    <title>Sherlock Holmes</title>
+	\\    <link rel="http://opds-spec.org/acquisition" href="/books/1" type="application/epub+zip"/>
 	\\    <updated>2026-12-25T00:00:00Z</updated>
 	\\  </entry>
 	\\  <entry>
 	\\    <id>urn:book-server:book:2</id>
 	\\    <title>Dracula</title>
+	\\    <link rel="http://opds-spec.org/acquisition" href="/books/2" type="application/epub+zip"/>
 	\\    <updated>2026-12-25T00:00:00Z</updated>
 	\\  </entry>
 	\\</feed>
@@ -108,10 +112,11 @@ expect Opds.render_feed([
 	\\  <id>urn:book-server:root</id>
 	\\  <title>Book Server</title>
 	\\  <updated>2026-12-25T00:00:00Z</updated>
-	\\  <link rel="self" href="/opds" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+	\\  <link rel="self" href="/opds" type="application/atom+xml;profile=opds-catalog;kind=acquisition"/>
 	\\  <entry>
 	\\    <id>urn:book-server:book:1</id>
 	\\    <title>Tom &amp; Jerry &lt;1&gt;</title>
+	\\    <link rel="http://opds-spec.org/acquisition" href="/books/1" type="application/epub+zip"/>
 	\\    <updated>2026-12-25T00:00:00Z</updated>
 	\\  </entry>
 	\\</feed>
